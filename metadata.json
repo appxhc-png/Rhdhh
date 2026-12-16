@@ -1,0 +1,8 @@
+{
+  "name": "Apex Health Care",
+  "description": "Time-tracked appointment booking app for Apex health care supporting Google Form and phone call bookings.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

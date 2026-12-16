@@ -1,0 +1,179 @@
+{
+  "entities": {
+    "DoctorProfile": {
+      "title": "DoctorProfile",
+      "description": "A medical practitioner at Apex Health Care with qualifications, department OP, default schedule timings, and optional per-doctor Google Form URL.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "name": { "type": "string", "description": "Doctor display name (e.g., Dr. Muhammed Rasim S)." },
+        "qualification": { "type": "string", "description": "Medical degrees and credentials." },
+        "specialty": { "type": "string", "description": "Clinical specialty title." },
+        "departmentTitle": { "type": "string", "description": "Department or OP consultation label." },
+        "defaultMorningStart": { "type": "integer", "description": "Default morning OP start in minutes from midnight." },
+        "defaultMorningEnd": { "type": "integer", "description": "Default morning OP end in minutes from midnight." },
+        "defaultEveningStart": { "type": "integer", "description": "Default evening OP start in minutes from midnight." },
+        "defaultEveningEnd": { "type": "integer", "description": "Default evening OP end in minutes from midnight." },
+        "googleFormUrl": { "type": "string", "description": "Optional doctor-specific Google Form URL override." },
+        "active": { "type": "boolean", "description": "Whether the doctor is currently active for scheduling." },
+        "sortOrder": { "type": "integer", "description": "Display ordering index (0-1000)." },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "name", "qualification", "specialty",
+        "defaultMorningStart", "defaultMorningEnd",
+        "defaultEveningStart", "defaultEveningEnd",
+        "active", "sortOrder", "createdAt", "updatedAt"
+      ]
+    },
+    "ClinicService": {
+      "title": "ClinicService",
+      "description": "A diagnostic or support clinical service offered at Apex Health Care (e.g., ECG & Echo, Vision Testing, Clinical Lab, Apex Pharmacy).",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "title": { "type": "string", "description": "Service name." },
+        "category": { "type": "string", "description": "Service department category." },
+        "timingsLabel": { "type": "string", "description": "Operating hours string." },
+        "notes": { "type": "string", "description": "Optional patient preparation or desk notes." },
+        "available": { "type": "boolean", "description": "True when active; false when temporarily unavailable." },
+        "sortOrder": { "type": "integer", "description": "Display ordering index (0-1000)." },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "category", "timingsLabel", "available", "sortOrder", "createdAt", "updatedAt"]
+    },
+    "Booking": {
+      "title": "Booking",
+      "description": "A time-tracked patient appointment booking for a specific doctor at Apex Health Care.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "doctorId": { "type": "string", "description": "DoctorProfile document ID this booking belongs to." },
+        "doctorName": { "type": "string", "description": "Cached display name of the doctor." },
+        "tokenNumber": { "type": "string" },
+        "patientName": { "type": "string" },
+        "patientPhone": { "type": "string" },
+        "patientAge": { "type": "string" },
+        "visitType": { "type": "string", "enum": ["PRIMARY", "REVIEW"] },
+        "lastVisitDate": { "type": "string" },
+        "bookingChannel": { "type": "string", "enum": ["APP_DIRECT", "GOOGLE_FORM", "PHONE_CALL", "WALK_IN", "RESERVED_SEAT"] },
+        "seatPool": { "type": "string", "enum": ["STANDARD", "RESERVED"] },
+        "slotDate": { "type": "string" },
+        "slotTimeLabel": { "type": "string" },
+        "slotMinutes": { "type": "integer" },
+        "recordedTimeLabel": { "type": "string" },
+        "callDurationSeconds": { "type": "integer" },
+        "formReference": { "type": "string" },
+        "visitReason": { "type": "string" },
+        "status": { "type": "string", "enum": ["CONFIRMED", "CHECKED_IN", "COMPLETED", "CANCELLED"] },
+        "recordedAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "tokenNumber", "patientName", "patientPhone", "visitType",
+        "bookingChannel", "slotDate", "slotTimeLabel", "slotMinutes",
+        "recordedTimeLabel", "callDurationSeconds", "status", "recordedAt", "updatedAt"
+      ]
+    },
+    "ClinicConfig": {
+      "title": "ClinicConfig",
+      "description": "Apex Health Care clinic-wide operating hours, contact phone, WhatsApp Channel URL, Google Form URL, and Google Sheet sync settings.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "clinicName": { "type": "string" },
+        "doctorName": { "type": "string" },
+        "specialty": { "type": "string" },
+        "clinicPhone": { "type": "string" },
+        "googleFormUrl": { "type": "string" },
+        "clinicHoursLabel": { "type": "string" },
+        "morningHours": { "type": "string" },
+        "eveningHours": { "type": "string" },
+        "slotDurationMinutes": { "type": "integer" },
+        "clinicStatus": { "type": "string", "enum": ["OPEN_TODAY", "NEXT_TOMORROW", "BREAK", "CLOSED"] },
+        "bookingShareUrl": { "type": "string" },
+        "whatsappChannelUrl": { "type": "string" },
+        "appsScriptUrl": { "type": "string" },
+        "autoSyncEnabled": { "type": "boolean" },
+        "supabaseUrl": { "type": "string" },
+        "supabaseAnonKey": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "clinicName", "doctorName", "specialty", "clinicPhone",
+        "googleFormUrl", "clinicHoursLabel", "slotDurationMinutes",
+        "clinicStatus", "createdAt", "updatedAt"
+      ]
+    },
+    "DaySchedule": {
+      "title": "DaySchedule",
+      "description": "Per-doctor, per-date clinic schedule including open/leave status, 24h/48h booking window, seat limits, and ordered slots.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "doctorId": { "type": "string", "description": "DoctorProfile ID for multi-doctor schedules (doc ID is {doctorId}__{slotDate})." },
+        "slotDate": { "type": "string" },
+        "openState": { "type": "string", "enum": ["OPEN", "CLOSED"] },
+        "customNote": { "type": "string" },
+        "morningStartMinutes": { "type": "integer" },
+        "morningEndMinutes": { "type": "integer" },
+        "eveningStartMinutes": { "type": "integer" },
+        "eveningEndMinutes": { "type": "integer" },
+        "slotDurationMinutes": { "type": "integer" },
+        "bookingWindowRule": { "type": "string", "enum": ["ALWAYS_OPEN", "BEFORE_24H", "BEFORE_48H"] },
+        "standardSeatLimit": { "type": "integer" },
+        "reservedSeatQuota": { "type": "integer" },
+        "reservedReleaseState": { "type": "string", "enum": ["LOCKED", "RELEASED"] },
+        "slots": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "slotDate", "openState", "morningStartMinutes", "morningEndMinutes",
+        "eveningStartMinutes", "eveningEndMinutes", "slotDurationMinutes",
+        "slots", "createdAt", "updatedAt"
+      ]
+    },
+    "BlockedSlot": {
+      "title": "BlockedSlot",
+      "description": "Legacy blocked time slot retained for backward compatibility.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "slotDate": { "type": "string" },
+        "slotMinutes": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "slotDate", "slotMinutes", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/doctors/{doctorId}": {
+      "schema": { "$ref": "#/entities/DoctorProfile" },
+      "description": "Apex Health Care medical team doctors."
+    },
+    "/users/{userId}/clinic_services/{serviceId}": {
+      "schema": { "$ref": "#/entities/ClinicService" },
+      "description": "Apex Health Care diagnostic and support clinical services."
+    },
+    "/users/{userId}/bookings/{bookingId}": {
+      "schema": { "$ref": "#/entities/Booking" },
+      "description": "Time-tracked multi-doctor patient appointment bookings."
+    },
+    "/users/{userId}/clinic_config/{configId}": {
+      "schema": { "$ref": "#/entities/ClinicConfig" },
+      "description": "Apex Health Care master hours, contact details, and WhatsApp/Sheet sync configuration."
+    },
+    "/users/{userId}/day_schedules/{scheduleId}": {
+      "schema": { "$ref": "#/entities/DaySchedule" },
+      "description": "Per-doctor, per-date clinic timings, open/leave state, seat limits, and ordered slots."
+    },
+    "/users/{userId}/blocked_slots/{blockId}": {
+      "schema": { "$ref": "#/entities/BlockedSlot" },
+      "description": "Legacy blocked slots collection."
+    }
+  }
+}

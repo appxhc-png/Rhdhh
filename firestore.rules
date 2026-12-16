@@ -1,0 +1,457 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 1: Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Global hardened helper primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidBooking(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.userId == request.auth.uid &&
+             (!('doctorId' in data) || data.doctorId == null || (data.doctorId is string && data.doctorId.size() >= 1 && data.doctorId.size() <= 80)) &&
+             (!('doctorName' in data) || data.doctorName == null || (data.doctorName is string && data.doctorName.size() <= 100)) &&
+             data.tokenNumber is string &&
+             data.tokenNumber.size() >= 1 &&
+             data.tokenNumber.size() <= 16 &&
+             data.patientName is string &&
+             data.patientName.size() >= 1 &&
+             data.patientName.size() <= 100 &&
+             data.patientPhone is string &&
+             data.patientPhone.size() >= 3 &&
+             data.patientPhone.size() <= 30 &&
+             (!('patientAge' in data) || data.patientAge == null || (data.patientAge is string && data.patientAge.size() <= 10)) &&
+             data.visitType is string &&
+             data.visitType in ['PRIMARY', 'REVIEW'] &&
+             (!('lastVisitDate' in data) || data.lastVisitDate == null || (data.lastVisitDate is string && data.lastVisitDate.size() <= 60)) &&
+             data.bookingChannel is string &&
+             data.bookingChannel in ['APP_DIRECT', 'GOOGLE_FORM', 'PHONE_CALL', 'WALK_IN', 'RESERVED_SEAT'] &&
+             (!('seatPool' in data) || data.seatPool == null || (data.seatPool is string && data.seatPool in ['STANDARD', 'RESERVED'])) &&
+             data.slotDate is string &&
+             data.slotDate.size() == 10 &&
+             data.slotDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') &&
+             data.slotTimeLabel is string &&
+             data.slotTimeLabel.size() >= 1 &&
+             data.slotTimeLabel.size() <= 20 &&
+             data.slotMinutes is int &&
+             data.slotMinutes >= 0 &&
+             data.slotMinutes <= 1439 &&
+             data.recordedTimeLabel is string &&
+             data.recordedTimeLabel.size() >= 1 &&
+             data.recordedTimeLabel.size() <= 30 &&
+             data.callDurationSeconds is int &&
+             data.callDurationSeconds >= 0 &&
+             data.callDurationSeconds <= 86400 &&
+             (!('formReference' in data) || data.formReference == null || (data.formReference is string && data.formReference.size() <= 120)) &&
+             (!('visitReason' in data) || data.visitReason == null || (data.visitReason is string && data.visitReason.size() <= 300)) &&
+             data.status is string &&
+             data.status in ['CONFIRMED', 'CHECKED_IN', 'COMPLETED', 'CANCELLED'] &&
+             data.recordedAt is timestamp &&
+             data.recordedAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    function isValidClinicConfig(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.userId == request.auth.uid &&
+             data.clinicName is string &&
+             data.clinicName.size() >= 1 &&
+             data.clinicName.size() <= 100 &&
+             data.doctorName is string &&
+             data.doctorName.size() >= 1 &&
+             data.doctorName.size() <= 100 &&
+             data.specialty is string &&
+             data.specialty.size() >= 1 &&
+             data.specialty.size() <= 100 &&
+             data.clinicPhone is string &&
+             data.clinicPhone.size() >= 3 &&
+             data.clinicPhone.size() <= 30 &&
+             data.googleFormUrl is string &&
+             data.googleFormUrl.size() <= 500 &&
+             data.clinicHoursLabel is string &&
+             data.clinicHoursLabel.size() >= 1 &&
+             data.clinicHoursLabel.size() <= 100 &&
+             (!('morningHours' in data) || data.morningHours == null || (data.morningHours is string && data.morningHours.size() <= 60)) &&
+             (!('eveningHours' in data) || data.eveningHours == null || (data.eveningHours is string && data.eveningHours.size() <= 60)) &&
+             data.slotDurationMinutes is int &&
+             data.slotDurationMinutes >= 10 &&
+             data.slotDurationMinutes <= 120 &&
+             data.clinicStatus is string &&
+             data.clinicStatus in ['OPEN_TODAY', 'NEXT_TOMORROW', 'BREAK', 'CLOSED'] &&
+             (!('bookingShareUrl' in data) || data.bookingShareUrl == null || (data.bookingShareUrl is string && data.bookingShareUrl.size() <= 500)) &&
+             (!('whatsappChannelUrl' in data) || data.whatsappChannelUrl == null || (data.whatsappChannelUrl is string && data.whatsappChannelUrl.size() <= 500)) &&
+             (!('appsScriptUrl' in data) || data.appsScriptUrl == null || (data.appsScriptUrl is string && data.appsScriptUrl.size() <= 500)) &&
+             (!('autoSyncEnabled' in data) || data.autoSyncEnabled == null || data.autoSyncEnabled is bool) &&
+             (!('supabaseUrl' in data) || data.supabaseUrl == null || (data.supabaseUrl is string && data.supabaseUrl.size() <= 300)) &&
+             (!('supabaseAnonKey' in data) || data.supabaseAnonKey == null || (data.supabaseAnonKey is string && data.supabaseAnonKey.size() <= 600)) &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    function isValidDaySchedule(data, userId, scheduleId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.userId == request.auth.uid &&
+             (!('doctorId' in data) || data.doctorId == null || (data.doctorId is string && data.doctorId.size() >= 1 && data.doctorId.size() <= 80)) &&
+             data.slotDate is string &&
+             data.slotDate.size() == 10 &&
+             data.slotDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') &&
+             (
+               scheduleId == data.slotDate ||
+               (('doctorId' in data) && data.doctorId is string && scheduleId == (data.doctorId + '__' + data.slotDate))
+             ) &&
+             data.openState is string &&
+             data.openState in ['OPEN', 'CLOSED'] &&
+             (!('customNote' in data) || data.customNote == null || (data.customNote is string && data.customNote.size() <= 160)) &&
+             data.morningStartMinutes is int &&
+             data.morningStartMinutes >= 0 &&
+             data.morningStartMinutes <= 1439 &&
+             data.morningEndMinutes is int &&
+             data.morningEndMinutes >= 0 &&
+             data.morningEndMinutes <= 1439 &&
+             data.eveningStartMinutes is int &&
+             data.eveningStartMinutes >= 0 &&
+             data.eveningStartMinutes <= 1439 &&
+             data.eveningEndMinutes is int &&
+             data.eveningEndMinutes >= 0 &&
+             data.eveningEndMinutes <= 1439 &&
+             data.slotDurationMinutes is int &&
+             data.slotDurationMinutes >= 10 &&
+             data.slotDurationMinutes <= 60 &&
+             (!('bookingWindowRule' in data) || data.bookingWindowRule == null || (data.bookingWindowRule is string && data.bookingWindowRule in ['ALWAYS_OPEN', 'BEFORE_24H', 'BEFORE_48H'])) &&
+             (!('standardSeatLimit' in data) || data.standardSeatLimit == null || (data.standardSeatLimit is int && data.standardSeatLimit >= 0 && data.standardSeatLimit <= 96)) &&
+             (!('reservedSeatQuota' in data) || data.reservedSeatQuota == null || (data.reservedSeatQuota is int && data.reservedSeatQuota >= 0 && data.reservedSeatQuota <= 50)) &&
+             (!('reservedReleaseState' in data) || data.reservedReleaseState == null || (data.reservedReleaseState is string && data.reservedReleaseState in ['LOCKED', 'RELEASED'])) &&
+             data.slots is list &&
+             data.slots.size() <= 96 &&
+             (data.slots.size() == 0 || (
+               data.slots[0] is map &&
+               data.slots[0].slotId is string &&
+               data.slots[0].slotId.size() >= 1 &&
+               data.slots[0].slotId.size() <= 64 &&
+               data.slots[0].label is string &&
+               data.slots[0].label.size() >= 1 &&
+               data.slots[0].label.size() <= 24 &&
+               data.slots[0].minutes is int &&
+               data.slots[0].minutes >= 0 &&
+               data.slots[0].minutes <= 1439 &&
+               data.slots[0].period is string &&
+               data.slots[0].period in ['MORNING', 'EVENING'] &&
+               data.slots[0].slotState is string &&
+               data.slots[0].slotState in ['OPEN', 'BLOCKED']
+             )) &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    function isValidDoctorProfile(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.userId == request.auth.uid &&
+             data.name is string &&
+             data.name.size() >= 1 &&
+             data.name.size() <= 100 &&
+             data.qualification is string &&
+             data.qualification.size() >= 1 &&
+             data.qualification.size() <= 120 &&
+             data.specialty is string &&
+             data.specialty.size() >= 1 &&
+             data.specialty.size() <= 120 &&
+             (!('departmentTitle' in data) || data.departmentTitle == null || (data.departmentTitle is string && data.departmentTitle.size() <= 120)) &&
+             data.defaultMorningStart is int &&
+             data.defaultMorningStart >= 0 &&
+             data.defaultMorningStart <= 1439 &&
+             data.defaultMorningEnd is int &&
+             data.defaultMorningEnd >= 0 &&
+             data.defaultMorningEnd <= 1439 &&
+             data.defaultEveningStart is int &&
+             data.defaultEveningStart >= 0 &&
+             data.defaultEveningStart <= 1439 &&
+             data.defaultEveningEnd is int &&
+             data.defaultEveningEnd >= 0 &&
+             data.defaultEveningEnd <= 1439 &&
+             (!('googleFormUrl' in data) || data.googleFormUrl == null || (data.googleFormUrl is string && data.googleFormUrl.size() <= 500)) &&
+             data.active is bool &&
+             data.sortOrder is int &&
+             data.sortOrder >= 0 &&
+             data.sortOrder <= 1000 &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    function isValidClinicService(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.userId == request.auth.uid &&
+             data.title is string &&
+             data.title.size() >= 1 &&
+             data.title.size() <= 120 &&
+             data.category is string &&
+             data.category.size() >= 1 &&
+             data.category.size() <= 80 &&
+             data.timingsLabel is string &&
+             data.timingsLabel.size() >= 1 &&
+             data.timingsLabel.size() <= 120 &&
+             (!('notes' in data) || data.notes == null || (data.notes is string && data.notes.size() <= 300)) &&
+             data.available is bool &&
+             data.sortOrder is int &&
+             data.sortOrder >= 0 &&
+             data.sortOrder <= 1000 &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    function isValidBlockedSlot(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.userId == request.auth.uid &&
+             data.slotDate is string &&
+             data.slotDate.size() == 10 &&
+             data.slotDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') &&
+             data.slotMinutes is int &&
+             data.slotMinutes >= 0 &&
+             data.slotMinutes <= 1439 &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time;
+    }
+
+    // Time-tracked multi-doctor patient appointment bookings
+    match /users/{userId}/bookings/{bookingId} {
+      allow get: if isOwner(userId) && isValidId(bookingId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(bookingId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'tokenNumber', 'patientName', 'patientPhone', 'visitType',
+                         'bookingChannel', 'slotDate', 'slotTimeLabel', 'slotMinutes',
+                         'recordedTimeLabel', 'callDurationSeconds', 'status',
+                         'recordedAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'doctorId', 'doctorName', 'tokenNumber', 'patientName', 'patientPhone', 'patientAge',
+                         'visitType', 'lastVisitDate', 'bookingChannel', 'seatPool',
+                         'slotDate', 'slotTimeLabel', 'slotMinutes', 'recordedTimeLabel',
+                         'callDurationSeconds', 'formReference', 'visitReason',
+                         'status', 'recordedAt', 'updatedAt'
+                       ]) &&
+                       incoming().status == 'CONFIRMED' &&
+                       isValidBooking(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(bookingId) &&
+                       isValidBooking(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().recordedAt == existing().recordedAt &&
+                       incoming().bookingChannel == existing().bookingChannel &&
+                       incoming().tokenNumber == existing().tokenNumber &&
+                       existing().status != 'COMPLETED' &&
+                       existing().status != 'CANCELLED' &&
+                       (
+                         (
+                           incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']) &&
+                           (
+                             (existing().status == 'CONFIRMED' && incoming().status in ['CHECKED_IN', 'COMPLETED', 'CANCELLED']) ||
+                             (existing().status == 'CHECKED_IN' && incoming().status in ['COMPLETED', 'CANCELLED'])
+                           )
+                         ) ||
+                         (
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'doctorId', 'doctorName', 'patientName', 'patientPhone', 'patientAge', 'visitType', 'lastVisitDate',
+                             'slotDate', 'slotTimeLabel', 'slotMinutes', 'formReference', 'visitReason', 'updatedAt'
+                           ]) &&
+                           incoming().status == existing().status
+                         )
+                       );
+
+      allow delete: if isOwner(userId) && isValidId(bookingId);
+    }
+
+    // Clinic settings, master operating hours & WhatsApp/Sheet sync configuration
+    match /users/{userId}/clinic_config/{configId} {
+      allow get: if isOwner(userId) && isValidId(configId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(configId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'clinicName', 'doctorName', 'specialty', 'clinicPhone',
+                         'googleFormUrl', 'clinicHoursLabel', 'slotDurationMinutes',
+                         'clinicStatus', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'clinicName', 'doctorName', 'specialty', 'clinicPhone',
+                         'googleFormUrl', 'clinicHoursLabel', 'morningHours', 'eveningHours',
+                         'slotDurationMinutes', 'clinicStatus', 'bookingShareUrl', 'whatsappChannelUrl',
+                         'appsScriptUrl', 'autoSyncEnabled', 'supabaseUrl', 'supabaseAnonKey',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidClinicConfig(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(configId) &&
+                       isValidClinicConfig(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'clinicName', 'doctorName', 'specialty', 'clinicPhone', 'googleFormUrl',
+                         'clinicHoursLabel', 'morningHours', 'eveningHours', 'slotDurationMinutes', 'clinicStatus',
+                         'bookingShareUrl', 'whatsappChannelUrl', 'appsScriptUrl',
+                         'autoSyncEnabled', 'supabaseUrl', 'supabaseAnonKey', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(configId);
+    }
+
+    // Per-doctor & per-date clinic schedules (open/doctor leave, custom note, timings, ordered slots)
+    match /users/{userId}/day_schedules/{scheduleId} {
+      allow get: if isOwner(userId) && isValidId(scheduleId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(scheduleId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'slotDate', 'openState', 'morningStartMinutes', 'morningEndMinutes',
+                         'eveningStartMinutes', 'eveningEndMinutes', 'slotDurationMinutes',
+                         'slots', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'doctorId', 'slotDate', 'openState', 'customNote',
+                         'morningStartMinutes', 'morningEndMinutes',
+                         'eveningStartMinutes', 'eveningEndMinutes',
+                         'slotDurationMinutes', 'bookingWindowRule',
+                         'standardSeatLimit', 'reservedSeatQuota', 'reservedReleaseState',
+                         'slots', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidDaySchedule(incoming(), userId, scheduleId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(scheduleId) &&
+                       isValidDaySchedule(incoming(), userId, scheduleId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().slotDate == existing().slotDate &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'openState', 'customNote', 'morningStartMinutes', 'morningEndMinutes',
+                         'eveningStartMinutes', 'eveningEndMinutes', 'slotDurationMinutes',
+                         'bookingWindowRule', 'standardSeatLimit', 'reservedSeatQuota',
+                         'reservedReleaseState', 'slots', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(scheduleId);
+    }
+
+    // Multi-doctor medical team directory
+    match /users/{userId}/doctors/{doctorId} {
+      allow get: if isOwner(userId) && isValidId(doctorId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(doctorId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'name', 'qualification', 'specialty',
+                         'defaultMorningStart', 'defaultMorningEnd',
+                         'defaultEveningStart', 'defaultEveningEnd',
+                         'active', 'sortOrder', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'name', 'qualification', 'specialty', 'departmentTitle',
+                         'defaultMorningStart', 'defaultMorningEnd',
+                         'defaultEveningStart', 'defaultEveningEnd',
+                         'googleFormUrl', 'active', 'sortOrder', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidDoctorProfile(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(doctorId) &&
+                       isValidDoctorProfile(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'name', 'qualification', 'specialty', 'departmentTitle',
+                         'defaultMorningStart', 'defaultMorningEnd',
+                         'defaultEveningStart', 'defaultEveningEnd',
+                         'googleFormUrl', 'active', 'sortOrder', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(doctorId);
+    }
+
+    // Diagnostic & clinical support services (ECG & Echo, Vision Testing, Clinical Lab, Pharmacy)
+    match /users/{userId}/clinic_services/{serviceId} {
+      allow get: if isOwner(userId) && isValidId(serviceId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(serviceId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'title', 'category', 'timingsLabel',
+                         'available', 'sortOrder', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'title', 'category', 'timingsLabel', 'notes',
+                         'available', 'sortOrder', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidClinicService(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(serviceId) &&
+                       isValidClinicService(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'title', 'category', 'timingsLabel', 'notes',
+                         'available', 'sortOrder', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(serviceId);
+    }
+
+    // Legacy admin-blocked consultation slots
+    match /users/{userId}/blocked_slots/{blockId} {
+      allow get: if isOwner(userId) && isValidId(blockId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(blockId) &&
+                       incoming().keys().hasAll(['userId', 'slotDate', 'slotMinutes', 'createdAt']) &&
+                       incoming().keys().hasOnly(['userId', 'slotDate', 'slotMinutes', 'createdAt']) &&
+                       isValidBlockedSlot(incoming(), userId);
+
+      allow update: if false;
+      allow delete: if isOwner(userId) && isValidId(blockId);
+    }
+  }
+}

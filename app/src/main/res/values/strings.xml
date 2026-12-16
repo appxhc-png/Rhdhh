@@ -1,0 +1,85 @@
+<resources>
+    <string name="app_name">Apex Health Care</string>
+    <string name="doctor_full_name">Apex Health Care</string>
+    <string name="doctor_default_specialty">Clinic Operations &amp; Appointment Portal</string>
+    <string name="clinic_tagline">Staff &amp; Doctor Operations Portal</string>
+    <string name="auth_subtitle">Internal clinic operations portal for Apex Health Care — manage appointments, timings, reserved seats, services, and WhatsApp updates across Dr. Muhammed Rasim S, Dr. Muhammed Ramees, Dr. Amjitha PT, and Dr. Najuma A.</string>
+    <string name="auth_sign_in_google">Sign in with Google</string>
+    <string name="auth_signing_in">Signing in…</string>
+    <string name="auth_feature_form">Multi-Doctor Queue &amp; Services</string>
+    <string name="auth_feature_call">24h/48h Windows &amp; Reserved Seats</string>
+    <string name="auth_feature_timing">WhatsApp Channel &amp; Sheet Sync</string>
+
+    <string name="action_call_clinic_bilingual">Call Clinic to Book / വിളിച്ചു ബുക്ക് ചെയ്യാൻ</string>
+    <string name="action_google_form_link">Book via Google Form</string>
+    <string name="action_clinic_admin">Clinic Admin</string>
+    <string name="action_confirm_bilingual">Confirm Appointment / ബുക്കിംഗ് ഉറപ്പാക്കുക</string>
+    <string name="action_send_whatsapp">Send Details on WhatsApp</string>
+    <string name="action_send_whatsapp_ml">വാട്‌സാപ്പിൽ അയക്കുക</string>
+    <string name="action_download_screenshot_slip">Screenshot / Share Slip</string>
+    <string name="action_book_another">Book Another Appointment</string>
+
+    <string name="step1_title_en">1. Select Date</string>
+    <string name="step1_title_ml">തീയതി തിരഞ്ഞെടുക്കുക</string>
+    <string name="step2_title_en">2. Visit Type</string>
+    <string name="step2_title_ml">സന്ദർശന രീതി</string>
+    <string name="step3_title_en">3. Choose Time Slot</string>
+    <string name="step3_title_ml">സമയം തിരഞ്ഞെടുക്കുക</string>
+    <string name="step4_title_en">4. Patient Details</string>
+    <string name="step4_title_ml">രോഗിയുടെ വിവരങ്ങൾ</string>
+
+    <string name="label_last_visit_en">Last Appointment Date</string>
+    <string name="label_last_visit_ml">അവസാനമായി വന്ന തീയതി</string>
+    <string name="label_pick_custom_date">Pick Calendar Date / തീയതി തിരഞ്ഞെടുക്കുക</string>
+    <string name="label_patient_name_bilingual">Patient Name / പേര്</string>
+    <string name="label_patient_phone_bilingual">Phone Number / ഫോൺ നമ്പർ</string>
+    <string name="label_patient_age_bilingual">Age (Optional) / വയസ്സ്</string>
+    <string name="label_booked">Booked</string>
+
+    <string name="action_new_booking">New Booking</string>
+    <string name="action_open_google_form">Open Google Form</string>
+    <string name="action_record_form_booking">Log Form Booking</string>
+    <string name="action_call_clinic">Call Clinic</string>
+    <string name="action_log_call_booking">Log Call Booking</string>
+    <string name="action_reset_timer">Reset</string>
+    <string name="action_check_in">Check In</string>
+    <string name="action_complete">Complete</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_edit">Edit</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_save_booking">Record Booking</string>
+    <string name="action_update_booking">Save Changes</string>
+    <string name="action_save_settings">Save Clinic Settings</string>
+    <string name="action_sign_out">Sign Out</string>
+
+    <string name="filter_all">All</string>
+    <string name="channel_app_direct">App</string>
+    <string name="channel_google_form">Google Form</string>
+    <string name="channel_phone_call">Phone Call</string>
+
+    <string name="label_patient_name">Patient Full Name</string>
+    <string name="label_patient_phone">Patient Phone Number</string>
+    <string name="label_booking_channel">Booking Channel</string>
+    <string name="label_appointment_date">Appointment Date</string>
+    <string name="label_time_slot">Consultation Slot</string>
+    <string name="label_recorded_time">Recorded Timing</string>
+    <string name="label_call_duration">Call Duration (sec)</string>
+    <string name="label_form_reference">Google Form Ref / Note (Optional)</string>
+    <string name="label_visit_reason">Reason for Visit (Optional)</string>
+
+    <string name="label_clinic_name">Clinic Name</string>
+    <string name="label_doctor_name">Doctor Name</string>
+    <string name="label_specialty">Specialty</string>
+    <string name="label_clinic_phone">Clinic Booking Phone</string>
+    <string name="label_google_form_url">Google Form URL</string>
+    <string name="label_clinic_hours">Consultation Hours</string>
+    <string name="label_slot_duration">Slot Length (Minutes)</string>
+    <string name="label_clinic_status">Live Status Badge</string>
+
+    <string name="cd_clinic_hero">Dr. Muhammed Rameez sunlit consultation clinic reception</string>
+    <string name="cd_clinic_admin_lock">Open Clinic Admin panel</string>
+    <string name="cd_google_form_icon">Google Form link</string>
+    <string name="cd_phone_call_icon">Call clinic to book</string>
+    <string name="cd_clock_icon">Exact recorded timing</string>
+    <string name="cd_close_dialog">Close dialog</string>
+</resources>
